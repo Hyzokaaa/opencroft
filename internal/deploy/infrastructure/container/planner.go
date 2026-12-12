@@ -234,10 +234,13 @@ func (p *Planner) fetch(service *entities.Service) plan.Step {
 	}
 
 	// An adopted checkout was there before croft, and is fetched as it is:
-	// never cloned again, never made shallow.
+	// never cloned again, never made shallow. Its tags come too: a fetch from
+	// a URL brings only the branch, and an app that names its builds after
+	// its latest release tag would go on naming them after the one it had
+	// when it was adopted. They are taken as the repository has them now.
 	if service.Adopted != nil {
-		return p.exec("Fetch "+service.Source.Repo+" at "+at+" into the existing checkout, and point its origin at it",
-			fmt.Sprintf("%s remote set-url origin %s && %s fetch %s %s && %s",
+		return p.exec("Fetch "+service.Source.Repo+" at "+at+" and its tags into the existing checkout, and point its origin at it",
+			fmt.Sprintf("%s remote set-url origin %s && %s fetch --tags --force %s %s && %s",
 				git, repo, git, repo, branch, reset))
 	}
 

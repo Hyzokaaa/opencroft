@@ -808,7 +808,7 @@ func TestAnAdoptedCheckoutIsFetchedAsItIs(t *testing.T) {
 	for _, wanted := range []string{
 		"safe.directory=/opt/open-helpdesk/backend",
 		"remote set-url origin https://github.com/user/app.git",
-		"fetch https://github.com/user/app.git dev",
+		"fetch --tags --force https://github.com/user/app.git dev",
 		"reset --hard FETCH_HEAD",
 	} {
 		if !strings.Contains(fetch, wanted) {
@@ -819,6 +819,32 @@ func TestAnAdoptedCheckoutIsFetchedAsItIs(t *testing.T) {
 
 // Taking something on changes nothing inside the container. The first change
 // is the next deployment, which has its own plan and its own snapshot.
+// A fetch from a URL brings the branch and nothing else. An adopted checkout
+// that names its builds after its latest release tag would go on naming them
+// after the one it had when it was adopted (dev.openhelpdesk.dev called
+// 1.44.0 work 1.23.0, its newest tag being months old).
+func TestAnAdoptedCheckoutKeepsUpWithTheTagsOfItsRepository(t *testing.T) {
+	var step plan.Step
+	for _, s := range deploy(t, adoptedService()).Steps {
+		if strings.HasPrefix(s.Describe, "Fetch") {
+			step = s
+		}
+	}
+	fetch := step.Shell()
+
+	if !strings.Contains(fetch, "fetch --tags --force https://github.com/user/app.git dev") {
+		t.Errorf("the tags are not fetched: %s", fetch)
+	}
+	// The branch is still what FETCH_HEAD names first: the tags come marked
+	// not-for-merge, so the reset lands on the branch
+	if !strings.Contains(fetch, "reset --hard FETCH_HEAD") {
+		t.Errorf("the checkout is not reset to the branch: %s", fetch)
+	}
+	if !strings.Contains(step.Describe, "tags") {
+		t.Errorf("the step does not say it fetches the tags: %q", step.Describe)
+	}
+}
+
 func TestAdoptingOnlyWritesDownWhatWasFound(t *testing.T) {
 	steps := planner().Adopt(adoptedService(), []string{"backend"}).Steps
 
