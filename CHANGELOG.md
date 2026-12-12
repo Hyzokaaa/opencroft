@@ -14,6 +14,9 @@ descargó.
 
 ## No publicado
 
+### v0.41.3 — 2026-12-12
+- fix: an adopted checkout fetches its repository's tags with its branch
+
 ### v0.41.2 — 2026-11-09
 - fix: a service's overview fills the width of the page, its four facts in one row on a wide screen
 
