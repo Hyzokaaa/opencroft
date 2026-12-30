@@ -165,12 +165,17 @@ func (c *Client) DeletePlan(name string) plan.Plan {
 	return response.Plan
 }
 
+// Create and Delete read the agent's answer to its last line, with nobody to
+// narrate to. The agent says 200 before the first step runs and sends how it
+// ended afterwards, and it stops the work when whoever asked hangs up. Taking
+// the 200 for the ending reported a container that was never made, and the
+// hanging up is what had stopped it being made.
 func (c *Client) Create(ctx context.Context, instance *instanceEntities.Instance) error {
-	return c.call(ctx, http.MethodPost, "/instances", toDTO(instance), nil)
+	return c.CreateWithProgress(ctx, instance, nil)
 }
 
 func (c *Client) Delete(ctx context.Context, name string) error {
-	return c.call(ctx, http.MethodDelete, "/instances/"+url.PathEscape(name), nil, nil)
+	return c.DeleteWithProgress(ctx, name, nil)
 }
 
 func (c *Client) Start(ctx context.Context, name string) error {
