@@ -14,6 +14,9 @@ descargó.
 
 ## No publicado
 
+### v0.41.4 — 2026-12-30
+- fix: croft create and croft destroy stay until the agent has finished, and say so when it failed
+
 ### v0.41.3 — 2026-12-12
 - fix: an adopted checkout fetches its repository's tags with its branch
 
